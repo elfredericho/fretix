@@ -46,7 +46,8 @@ FTypeface _display({
         fontFamily: fontFamily,
         fontFamilyFallback: fontFamilyFallback,
         fontSize: 14,
-        height: 1.25,
+        fontWeight: FontWeight.w600,
+        height: 1.43,
         leadingDistribution: .even,
       ),
       sm: TextStyle(
@@ -54,6 +55,7 @@ FTypeface _display({
         fontFamily: fontFamily,
         fontFamilyFallback: fontFamilyFallback,
         fontSize: 16,
+        fontWeight: FontWeight.w600,
         height: 1.5,
         leadingDistribution: .even,
       ),
@@ -70,7 +72,8 @@ FTypeface _display({
         fontFamily: fontFamily,
         fontFamilyFallback: fontFamilyFallback,
         fontSize: 20,
-        height: 1.75,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
         leadingDistribution: .even,
       ),
       xl: TextStyle(
@@ -85,8 +88,9 @@ FTypeface _display({
         color: color,
         fontFamily: fontFamily,
         fontFamilyFallback: fontFamilyFallback,
-        fontSize: 30,
-        height: 2.25,
+        fontSize: 28,
+        fontWeight: FontWeight.w700,
+        height: 1.25,
         leadingDistribution: .even,
       ),
       xl3: TextStyle(
@@ -287,7 +291,8 @@ FTypeface _body({
         fontFamily: fontFamily,
         fontFamilyFallback: fontFamilyFallback,
         fontSize: 12,
-        height: 1,
+        fontWeight: FontWeight.w500,
+        height: 1.33,
         leadingDistribution: .even,
       ),
       xs: TextStyle(
@@ -295,7 +300,7 @@ FTypeface _body({
         fontFamily: fontFamily,
         fontFamilyFallback: fontFamilyFallback,
         fontSize: 14,
-        height: 1.25,
+        height: 1.43,
         leadingDistribution: .even,
       ),
       sm: TextStyle(

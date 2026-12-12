@@ -70,6 +70,7 @@ class _DateChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final fColors = context.fColors;
     final fCustomColors = context.fCustomColors;
+    final fTypography = context.fTypography;
 
     final mutedTextColor = isSelected
         ? fCustomColors.onAccent
@@ -96,7 +97,7 @@ class _DateChip extends StatelessWidget {
             children: [
               Text(
                 isToday ? 'Hari Ini' : hariSingkat(date),
-                style: AppText.labelSm.copyWith(
+                style: fTypography.body.xs2.copyWith(
                   fontSize: 11,
                   color: mutedTextColor,
                 ),
@@ -104,7 +105,7 @@ class _DateChip extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 '${date.day}',
-                style: AppText.headlineMd.copyWith(
+                style: fTypography.display.lg.copyWith(
                   fontWeight: FontWeight.w700,
                   color: strongTextColor,
                 ),
@@ -112,7 +113,7 @@ class _DateChip extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 bulanSingkat(date).toUpperCase(),
-                style: AppText.labelSm.copyWith(
+                style: fTypography.body.xs2.copyWith(
                   fontSize: 11,
                   color: mutedTextColor,
                 ),

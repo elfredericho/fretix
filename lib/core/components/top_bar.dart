@@ -85,6 +85,7 @@ class _NavLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fColors = context.fColors;
+    final fTypography = context.fTypography;
     return Padding(
       padding: const EdgeInsets.only(right: 4),
       child: Material(
@@ -97,7 +98,7 @@ class _NavLink extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Text(
               label,
-              style: AppText.bodyMd.copyWith(
+              style: fTypography.body.xs.copyWith(
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 color: isActive ? fColors.foreground : fColors.mutedForeground,
               ),
@@ -117,6 +118,7 @@ class _CheckTicketButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fColors = context.fColors;
+    final fTypography = context.fTypography;
     return Material(
       color: fColors.secondary,
       clipBehavior: Clip.antiAlias,
@@ -137,7 +139,9 @@ class _CheckTicketButton extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'Cek Tiket',
-                  style: AppText.labelSm.copyWith(color: fColors.foreground),
+                  style: fTypography.body.xs2.copyWith(
+                    color: fColors.foreground,
+                  ),
                 ),
               ],
             ),

@@ -1,10 +1,9 @@
 import 'package:forui/forui.dart';
-import 'package:fretix/core/components/top_bar.dart';
-import 'package:fretix/core/theme/app_text.dart';
+import 'package:fretix/core/components/index.dart';
+import 'package:fretix/core/theme/index.dart';
+import 'package:fretix/features/movies/home_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'features/movies/home_page.dart';
 
 final appRouter = GoRouter(
   routes: [
@@ -12,7 +11,10 @@ final appRouter = GoRouter(
       builder: (context, state, child) =>
           AppShell(location: state.uri.path, child: child),
       routes: [
-        GoRoute(path: '/', builder: (context, state) => const HomePage()),
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const HomePage(),
+        ),
         GoRoute(
           path: '/cek-tiket',
           builder: (context, state) => const _Placeholder('Cek Tiket'),
@@ -22,7 +24,7 @@ final appRouter = GoRouter(
   ],
 );
 
-/// Kerangka semua halaman pelanggan: navbar di atas, isi halaman di bawah.
+/// Kerangka semua halaman pelanggan: bar di atas, isi halaman di bawah.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
 
@@ -50,6 +52,8 @@ class _Placeholder extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) =>
-      Center(child: Text(title, style: AppText.headlineMd));
+  Widget build(BuildContext context) {
+    final fTypography = context.fTypography;
+    return Center(child: Text(title, style: fTypography.display.lg));
+  }
 }

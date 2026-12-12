@@ -16,6 +16,7 @@ class HeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fColors = context.fColors;
+    final fTypography = context.fTypography;
     final isWide = !Breakpoints.isMobile(context);
     const whiteColor = Color(0xFFFFFFFF);
 
@@ -58,17 +59,20 @@ class HeroBanner extends StatelessWidget {
                   children: [
                     Text(
                       movie.title,
-                      style: (isWide ? AppText.displayLg : AppText.headlineMd)
-                          .copyWith(
-                            fontSize: isWide ? 32 : 22,
-                            fontWeight: FontWeight.w700,
-                            color: whiteColor,
-                          ),
+                      style:
+                          (isWide
+                                  ? fTypography.display.xl2
+                                  : fTypography.display.lg)
+                              .copyWith(
+                                fontSize: isWide ? 32 : 22,
+                                fontWeight: FontWeight.w700,
+                                color: whiteColor,
+                              ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '${movie.genre}  ·  ${formatDurasi(movie.durationMin)}',
-                      style: AppText.bodyMd.copyWith(
+                      style: fTypography.body.xs.copyWith(
                         color: const Color(0xE6FFFFFF),
                       ),
                     ),
@@ -96,6 +100,7 @@ class _NowShowingPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fCustomColors = context.fCustomColors;
+    final fTypography = context.fTypography;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(
@@ -116,7 +121,7 @@ class _NowShowingPill extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             'Tayang Hari Ini',
-            style: AppText.labelSm.copyWith(
+            style: fTypography.body.xs2.copyWith(
               fontSize: 11,
               color: const Color(0xFFFFFFFF),
             ),
@@ -136,6 +141,7 @@ class _ScheduleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fColors = context.fColors;
+    final fTypography = context.fTypography;
     const whiteColor = Color(0xFFFFFFFF);
 
     return Material(
@@ -155,7 +161,7 @@ class _ScheduleButton extends StatelessWidget {
             children: [
               Text(
                 'Lihat Jadwal',
-                style: AppText.titleSm.copyWith(
+                style: fTypography.display.sm.copyWith(
                   fontSize: 14,
                   color: whiteColor,
                 ),

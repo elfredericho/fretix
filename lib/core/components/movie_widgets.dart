@@ -66,6 +66,7 @@ class MovieCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fColors = context.fColors;
+    final fTypography = context.fTypography;
     final subtitle = upcoming
         ? movie.genre
         : '${movie.genre} · ${formatDurasi(movie.durationMin)}';
@@ -109,7 +110,7 @@ class MovieCard extends StatelessWidget {
                     movie.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.titleSm.copyWith(
+                    style: fTypography.display.sm.copyWith(
                       fontSize: 14,
                       color: fColors.foreground,
                     ),
@@ -119,7 +120,7 @@ class MovieCard extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.labelSm.copyWith(
+                    style: fTypography.body.xs2.copyWith(
                       color: fColors.mutedForeground,
                     ),
                   ),

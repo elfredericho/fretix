@@ -131,9 +131,10 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fColors = context.fColors;
+    final fTypography = context.fTypography;
     return Row(
       children: [
-        Text(title, style: AppText.headlineMd),
+        Text(title, style: fTypography.display.lg),
         if (countLabel != null) ...[
           const SizedBox(width: 8),
           Container(
@@ -145,10 +146,7 @@ class _SectionHeader extends StatelessWidget {
             ),
             child: Text(
               countLabel!,
-              style: AppText.labelSm.copyWith(
-                fontSize: 11,
-                color: fColors.foreground,
-              ),
+              style: fTypography.body.xs2.copyWith(fontSize: 11),
             ),
           ),
         ],
@@ -156,7 +154,9 @@ class _SectionHeader extends StatelessWidget {
         if (trailingText != null)
           Text(
             trailingText!,
-            style: AppText.labelSm.copyWith(color: fColors.mutedForeground),
+            style: fTypography.body.xs2.copyWith(
+              color: fColors.mutedForeground,
+            ),
           ),
       ],
     );

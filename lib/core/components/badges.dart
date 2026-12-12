@@ -10,6 +10,7 @@ class AgeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fCustomColors = context.fCustomColors;
+    final fTypography = context.fTypography;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
@@ -18,7 +19,7 @@ class AgeBadge extends StatelessWidget {
       ),
       child: Text(
         rating,
-        style: AppText.titleSm.copyWith(
+        style: fTypography.display.sm.copyWith(
           fontSize: 11,
           fontWeight: FontWeight.w700,
           color: fCustomColors.onAccent,
@@ -35,6 +36,7 @@ class ReleaseDateBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fTypography = context.fTypography;
     if (releaseDate == null) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -44,7 +46,7 @@ class ReleaseDateBadge extends StatelessWidget {
       ),
       child: Text(
         tanggalPendek(releaseDate!),
-        style: AppText.labelSm.copyWith(
+        style: fTypography.body.xs2.copyWith(
           fontSize: 11,
           color: const Color(0xFFFFFFFF),
         ),
