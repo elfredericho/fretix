@@ -1,10 +1,9 @@
 import 'package:forui/forui.dart';
+import 'package:fretix/core/components/index.dart';
 import 'package:fretix/core/theme/index.dart';
 import 'package:fretix/core/utils/index.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'fretix_logo.dart';
 
 class TopBar extends StatelessWidget {
   const TopBar({super.key, required this.currentPath});
@@ -18,8 +17,10 @@ class TopBar extends StatelessWidget {
   ];
 
   void _openSection(BuildContext context, HomeSection section) {
-    sectionScroll.request(section);
-    if (currentPath != '/') context.go('/');
+    navigateWithLeaveGuard(context, () {
+      sectionScroll.request(section);
+      if (currentPath != '/') context.go('/');
+    });
   }
 
   @override
@@ -59,7 +60,12 @@ class TopBar extends StatelessWidget {
                         ),
                     ],
                     const Spacer(),
-                    _CheckTicketButton(onTap: () => context.go('/cek-tiket')),
+                    _CheckTicketButton(
+                      onTap: () => navigateWithLeaveGuard(
+                        context,
+                        () => context.go('/cek-tiket'),
+                      ),
+                    ),
                   ],
                 ),
               ),

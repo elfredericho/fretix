@@ -4,4 +4,6 @@ export 'fretix_logo.dart';
 export 'hero_banner.dart';
 export 'movie_widgets.dart';
 export 'top_bar.dart';
-export 'showtime_chip.dart';
+export 'showtime_widgets.dart';
+export 'confirm_dialog.dart';
+export 'page_title_bar.dart';

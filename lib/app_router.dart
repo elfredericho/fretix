@@ -1,7 +1,9 @@
 import 'package:forui/forui.dart';
 import 'package:fretix/core/components/index.dart';
 import 'package:fretix/core/theme/index.dart';
+import 'package:fretix/core/utils/index.dart';
 import 'package:fretix/features/movies/home_page.dart';
+import 'package:fretix/features/schedule/schedule_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,9 +13,27 @@ final appRouter = GoRouter(
       builder: (context, state, child) =>
           AppShell(location: state.uri.path, child: child),
       routes: [
+        GoRoute(path: '/', builder: (context, state) => const HomePage()),
         GoRoute(
-          path: '/',
-          builder: (context, state) => const HomePage(),
+          path: '/jadwal/:movieId',
+          builder: (context, state) {
+            final movieId = int.tryParse(state.pathParameters['movieId'] ?? '');
+            if (movieId == null)
+              return const _Placeholder('Film tidak ditemukan');
+            return SchedulePage(
+              movieId: movieId,
+              initialDate: DateTime.tryParse(
+                state.uri.queryParameters['date'] ?? '',
+              ),
+              initialShowtimeId: int.tryParse(
+                state.uri.queryParameters['showtime'] ?? '',
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: '/kursi/:showtimeId',
+          builder: (context, state) => const _Placeholder('Pilih Kursi'),
         ),
         GoRoute(
           path: '/cek-tiket',
@@ -24,6 +44,10 @@ final appRouter = GoRouter(
   ],
 );
 
+/// Halaman alur pemesanan punya title bar sendiri di layar sempit,
+/// jadi navbar atas disembunyikan di sana.
+const _flowRoutePrefixes = ['/jadwal', '/kursi'];
+
 /// Kerangka semua halaman pelanggan: bar di atas, isi halaman di bawah.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
@@ -33,11 +57,14 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isFlowRoute = _flowRoutePrefixes.any(location.startsWith);
+    final showTopBar = !isFlowRoute || Breakpoints.isTwoColumn(context);
+
     return FScaffold(
       child: SafeArea(
         child: Column(
           children: [
-            TopBar(currentPath: location),
+            if (showTopBar) TopBar(currentPath: location),
             Expanded(child: child),
           ],
         ),

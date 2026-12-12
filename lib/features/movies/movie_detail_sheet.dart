@@ -4,6 +4,7 @@ import 'package:fretix/core/models/index.dart';
 import 'package:fretix/core/theme/index.dart';
 import 'package:fretix/core/utils/index.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'movie_detail_controller.dart';
@@ -37,6 +38,12 @@ Future<void> showMovieDetail(
 
 void _closeDetail(BuildContext context) =>
     Navigator.of(context, rootNavigator: true).pop();
+
+void _openSchedule(BuildContext context, MovieDetailController controller) {
+  final router = GoRouter.of(context);
+  _closeDetail(context);
+  router.go(controller.scheduleLocation);
+}
 
 class MovieDetailView extends StatelessWidget {
   const MovieDetailView({
@@ -809,10 +816,8 @@ class _DetailFooter extends StatelessWidget {
                     child: Obx(
                       () => _PrimaryButton(
                         label: controller.orderButtonLabel,
-                        // TODO: arahkan ke Pilih Jadwal / Pilih Kursi
-                        // (membawa controller.selectedShowtimeId).
                         onTap: controller.canOrder
-                            ? () => _closeDetail(context)
+                            ? () => _openSchedule(context, controller)
                             : null,
                       ),
                     ),

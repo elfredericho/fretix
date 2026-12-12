@@ -1,5 +1,5 @@
 import 'package:fretix/core/models/index.dart';
-import 'package:fretix/core/supabase_client.dart';
+import 'package:fretix/core/showtime_queries.dart';
 import 'package:fretix/core/utils/index.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -58,6 +58,17 @@ class MovieDetailController extends GetxController {
     return hasNoShowtimes ? 'Belum Ada Jadwal' : 'Pesan Sekarang';
   }
 
+  String get scheduleLocation {
+    final showtimeId = selectedShowtimeId.value;
+    return Uri(
+      path: '/jadwal/${movie.id}',
+      queryParameters: {
+        'date': formatTanggalIso(selectedDate),
+        if (showtimeId != null) 'showtime': '$showtimeId',
+      },
+    ).toString();
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -90,16 +101,7 @@ class MovieDetailController extends GetxController {
     isLoading.value = true;
     errorMessage.value = null;
     try {
-      final rows = await supabase
-          .from('showtimes')
-          .select(
-            'id, movie_id, starts_at, price, '
-            'studios(id, name, type, rows_count, cols_count)',
-          )
-          .eq('movie_id', movie.id)
-          .gte('starts_at', DateTime.now().toUtc().toIso8601String())
-          .order('starts_at');
-      final upcomingShowtimes = rows.map(Showtime.fromMap).toList();
+      final upcomingShowtimes = await fetchUpcomingShowtimes(movie.id);
 
       studioTypes.assignAll(_summarizeStudioTypes(upcomingShowtimes));
       startingPrice.value = upcomingShowtimes.isEmpty
@@ -111,34 +113,12 @@ class MovieDetailController extends GetxController {
       final dayShowtimes = upcomingShowtimes
           .where((showtime) => isSameDay(showtime.startsAt, selectedDate))
           .toList();
-      daySchedule.assignAll(await _attachSoldSeats(dayShowtimes));
+      daySchedule.assignAll(await attachSoldSeats(dayShowtimes));
     } catch (exception) {
       errorMessage.value = exception.toString();
     } finally {
       isLoading.value = false;
     }
-  }
-
-  /// Isi jumlah kursi terjual dari view showtime_stats.
-  Future<List<Showtime>> _attachSoldSeats(List<Showtime> showtimes) async {
-    if (showtimes.isEmpty) return showtimes;
-    final statRows = await supabase
-        .from('showtime_stats')
-        .select('showtime_id, sold')
-        .inFilter(
-          'showtime_id',
-          showtimes.map((showtime) => showtime.id).toList(),
-        );
-    final soldByShowtimeId = {
-      for (final row in statRows)
-        row['showtime_id'] as int: (row['sold'] as num).toInt(),
-    };
-    return showtimes
-        .map(
-          (showtime) =>
-              showtime.copyWith(soldSeats: soldByShowtimeId[showtime.id] ?? 0),
-        )
-        .toList();
   }
 
   List<StudioTypeSummary> _summarizeStudioTypes(List<Showtime> showtimes) {
