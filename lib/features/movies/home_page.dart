@@ -51,8 +51,8 @@ class HomePage extends StatelessWidget {
                   const SizedBox(height: 10),
                   DateStrip(
                     dates: controller.availableDates,
-                    selected: controller.selectedDateIndex.value,
-                    onSelected: controller.selectDate,
+                    selectedIndex: controller.selectedDateIndex.value,
+                    onDateSelected: controller.selectDate,
                   ),
                   const SizedBox(height: 28),
                   Column(

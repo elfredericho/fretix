@@ -1,5 +1,5 @@
 import 'package:forui/forui.dart';
-import 'package:fretix/core/components/navigation_bar.dart';
+import 'package:fretix/core/components/top_bar.dart';
 import 'package:fretix/core/theme/app_text.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +35,7 @@ class AppShell extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            TopNav(currentPath: location),
+            TopBar(currentPath: location),
             Expanded(child: child),
           ],
         ),

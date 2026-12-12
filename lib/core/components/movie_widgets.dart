@@ -1,18 +1,17 @@
-import 'package:forui/forui.dart';
+import 'package:fretix/core/models/index.dart';
+import 'package:fretix/core/theme/index.dart';
+import 'package:fretix/core/utils/index.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_text.dart';
-import '../utils/format.dart';
-import 'age_badge.dart';
-import '../models/movie.dart';
+import 'badges.dart';
 
-/// Poster: gambar dari poster_url, atau gradien placeholder.
+/// Poster: gambar dari posterUrl, atau gradien placeholder kalau kosong.
 class PosterArt extends StatelessWidget {
   const PosterArt(this.movie, {super.key});
 
   final Movie movie;
 
-  static const _palettes = <List<Color>>[
+  static const _placeholderPalettes = <List<Color>>[
     [Color(0xFF020B2D), Color(0xFF042698), Color(0xFF0F172A)],
     [Color(0xFF132A36), Color(0xFF1F3D4A), Color(0xFF0A1821)],
     [Color(0xFF380D0C), Color(0xFF631818), Color(0xFF992215)],
@@ -23,9 +22,13 @@ class PosterArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final seed = movie.title.codeUnits.fold<int>(0, (a, b) => a + b);
-    final palette = _palettes[seed % _palettes.length];
-    final gradient = DecoratedBox(
+    final titleSeed = movie.title.codeUnits.fold<int>(
+      0,
+      (sum, codeUnit) => sum + codeUnit,
+    );
+    final palette =
+        _placeholderPalettes[titleSeed % _placeholderPalettes.length];
+    final placeholder = DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -36,12 +39,12 @@ class PosterArt extends StatelessWidget {
       child: const SizedBox.expand(),
     );
 
-    final url = movie.posterUrl;
-    if (url == null || url.isEmpty) return gradient;
+    final posterUrl = movie.posterUrl;
+    if (posterUrl == null || posterUrl.isEmpty) return placeholder;
     return Image.network(
-      url,
+      posterUrl,
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stack) => gradient,
+      errorBuilder: (context, error, stackTrace) => placeholder,
     );
   }
 }
@@ -62,17 +65,17 @@ class MovieCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
+    final fColors = context.fColors;
     final subtitle = upcoming
         ? movie.genre
         : '${movie.genre} · ${formatDurasi(movie.durationMin)}';
 
     return Material(
-      color: colors.secondary,
+      color: fColors.secondary,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: colors.border),
+        side: BorderSide(color: fColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -90,7 +93,7 @@ class MovieCard extends StatelessWidget {
                     top: 10,
                     left: 10,
                     child: upcoming
-                        ? _DateBadge(movie.releaseDate)
+                        ? ReleaseDateBadge(movie.releaseDate)
                         : AgeBadge(movie.ageRating),
                   ),
                 ],
@@ -108,7 +111,7 @@ class MovieCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppText.titleSm.copyWith(
                       fontSize: 14,
-                      color: colors.foreground,
+                      color: fColors.foreground,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -117,7 +120,7 @@ class MovieCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.labelSm.copyWith(
-                      color: colors.mutedForeground,
+                      color: fColors.mutedForeground,
                     ),
                   ),
                 ],
@@ -130,27 +133,35 @@ class MovieCard extends StatelessWidget {
   }
 }
 
-class _DateBadge extends StatelessWidget {
-  const _DateBadge(this.date);
+class MovieGrid extends StatelessWidget {
+  const MovieGrid({super.key, required this.movies, this.upcoming = false});
 
-  final DateTime? date;
+  final List<Movie> movies;
+  final bool upcoming;
 
   @override
   Widget build(BuildContext context) {
-    if (date == null) return const SizedBox.shrink();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xB30A0A0A),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        tanggalPendek(date!),
-        style: AppText.labelSm.copyWith(
-          fontSize: 11,
-          color: const Color(0xFFFFFFFF),
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columnCount = constraints.maxWidth < Breakpoints.mobile
+            ? 2
+            : (constraints.maxWidth < Breakpoints.desktop ? 3 : 4);
+        const spacing = 14.0;
+        final cardWidth =
+            ((constraints.maxWidth - spacing * (columnCount - 1)) / columnCount)
+                .floorToDouble();
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final movie in movies)
+              SizedBox(
+                width: cardWidth,
+                child: MovieCard(movie: movie, upcoming: upcoming),
+              ),
+          ],
+        );
+      },
     );
   }
 }

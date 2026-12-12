@@ -1,65 +1,65 @@
 import 'package:forui/forui.dart';
+import 'package:fretix/core/theme/index.dart';
+import 'package:fretix/core/utils/index.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../utils/section_scroll.dart';
-import '../utils/responsive.dart';
-import '../theme/index.dart';
 import 'fretix_logo.dart';
 
-class TopNav extends StatelessWidget {
-  const TopNav({super.key, required this.currentPath});
+class TopBar extends StatelessWidget {
+  const TopBar({super.key, required this.currentPath});
 
   final String currentPath;
 
-  static const _links = [
+  static const _navLinks = [
     ('Beranda', HomeSection.top),
     ('Sedang Tayang', HomeSection.nowShowing),
     ('Segera Tayang', HomeSection.comingSoon),
   ];
 
-  void _goTo(BuildContext context, HomeSection section) {
+  void _openSection(BuildContext context, HomeSection section) {
     sectionScroll.request(section);
     if (currentPath != '/') context.go('/');
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
-    final mobile = Breakpoints.isMobile(context);
+    final fColors = context.fColors;
+    final isMobile = Breakpoints.isMobile(context);
 
     return Container(
       decoration: BoxDecoration(
-        color: colors.background,
-        border: Border(bottom: BorderSide(color: colors.border)),
+        color: fColors.background,
+        border: Border(bottom: BorderSide(color: fColors.border)),
       ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: mobile ? 16 : 32),
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 32),
             child: SizedBox(
-              height: mobile ? 56 : 64,
+              height: isMobile ? 56 : 64,
               child: ListenableBuilder(
                 listenable: sectionScroll,
                 builder: (context, _) => Row(
                   children: [
                     GestureDetector(
-                      onTap: () => _goTo(context, HomeSection.top),
+                      onTap: () => _openSection(context, HomeSection.top),
                       child: const FretixLogo(height: 32),
                     ),
-                    if (!mobile) ...[
+                    if (!isMobile) ...[
                       const SizedBox(width: 24),
-                      for (final (label, section) in _links)
+                      for (final (label, section) in _navLinks)
                         _NavLink(
                           label: label,
-                          active: currentPath == '/' &&
+                          isActive:
+                              currentPath == '/' &&
                               sectionScroll.current == section,
-                          onTap: () => _goTo(context, section),
+                          onTap: () => _openSection(context, section),
                         ),
                     ],
                     const Spacer(),
-                    _TicketButton(onTap: () => context.go('/cek-tiket')),
+                    _CheckTicketButton(onTap: () => context.go('/cek-tiket')),
                   ],
                 ),
               ),
@@ -74,21 +74,21 @@ class TopNav extends StatelessWidget {
 class _NavLink extends StatelessWidget {
   const _NavLink({
     required this.label,
-    required this.active,
+    required this.isActive,
     required this.onTap,
   });
 
   final String label;
-  final bool active;
+  final bool isActive;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
+    final fColors = context.fColors;
     return Padding(
       padding: const EdgeInsets.only(right: 4),
       child: Material(
-        color: active ? colors.secondary : const Color(0x00000000),
+        color: isActive ? fColors.secondary : const Color(0x00000000),
         borderRadius: BorderRadius.circular(8),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -98,8 +98,8 @@ class _NavLink extends StatelessWidget {
             child: Text(
               label,
               style: AppText.bodyMd.copyWith(
-                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                color: active ? colors.foreground : colors.mutedForeground,
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                color: isActive ? fColors.foreground : fColors.mutedForeground,
               ),
             ),
           ),
@@ -109,20 +109,20 @@ class _NavLink extends StatelessWidget {
   }
 }
 
-class _TicketButton extends StatelessWidget {
-  const _TicketButton({required this.onTap});
+class _CheckTicketButton extends StatelessWidget {
+  const _CheckTicketButton({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
+    final fColors = context.fColors;
     return Material(
-      color: colors.secondary,
+      color: fColors.secondary,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: colors.border),
+        side: BorderSide(color: fColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -133,11 +133,11 @@ class _TicketButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(FLucideIcons.ticket, size: 18, color: colors.foreground),
+                Icon(FLucideIcons.ticket, size: 18, color: fColors.foreground),
                 const SizedBox(width: 6),
                 Text(
                   'Cek Tiket',
-                  style: AppText.labelSm.copyWith(color: colors.foreground),
+                  style: AppText.labelSm.copyWith(color: fColors.foreground),
                 ),
               ],
             ),

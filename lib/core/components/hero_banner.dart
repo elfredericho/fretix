@@ -1,12 +1,12 @@
 import 'package:forui/forui.dart';
+import 'package:fretix/core/models/index.dart';
+import 'package:fretix/core/theme/index.dart';
+import 'package:fretix/core/utils/index.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../utils/responsive.dart';
-import '../theme/app_text.dart';
-import '../utils/format.dart';
-import 'age_badge.dart';
-import '../models/movie.dart';
+import 'badges.dart';
 
+/// Banner film unggulan di bagian atas Beranda.
 class HeroBanner extends StatelessWidget {
   const HeroBanner({super.key, required this.movie, this.onTap});
 
@@ -15,22 +15,22 @@ class HeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
-    final wide = !Breakpoints.isMobile(context);
-    const white = Color(0xFFFFFFFF);
+    final fColors = context.fColors;
+    final isWide = !Breakpoints.isMobile(context);
+    const whiteColor = Color(0xFFFFFFFF);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(wide ? 20 : 16),
+      borderRadius: BorderRadius.circular(isWide ? 20 : 16),
       child: Container(
-        height: wide ? 380 : 320,
-        padding: EdgeInsets.all(wide ? 40 : 20),
+        height: isWide ? 380 : 320,
+        padding: EdgeInsets.all(isWide ? 40 : 20),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.bottomLeft,
             end: Alignment.topRight,
             colors: [
               const Color(0xFF020B2D),
-              colors.primary,
+              fColors.primary,
               const Color(0xFF0B2D82),
             ],
           ),
@@ -44,37 +44,7 @@ class HeroBanner extends StatelessWidget {
                 children: [
                   AgeBadge(movie.ageRating),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0x26FFFFFF),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF16A34A),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Tayang Hari Ini',
-                          style: AppText.labelSm.copyWith(
-                            fontSize: 11,
-                            color: white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const _NowShowingPill(),
                 ],
               ),
             ),
@@ -88,11 +58,11 @@ class HeroBanner extends StatelessWidget {
                   children: [
                     Text(
                       movie.title,
-                      style: (wide ? AppText.displayLg : AppText.headlineMd)
+                      style: (isWide ? AppText.displayLg : AppText.headlineMd)
                           .copyWith(
-                            fontSize: wide ? 32 : 22,
+                            fontSize: isWide ? 32 : 22,
                             fontWeight: FontWeight.w700,
-                            color: white,
+                            color: whiteColor,
                           ),
                     ),
                     const SizedBox(height: 8),
@@ -104,47 +74,96 @@ class HeroBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     SizedBox(
-                      width: wide ? null : double.infinity,
+                      width: isWide ? null : double.infinity,
                       height: 44,
-                      child: Material(
-                        color: colors.primary,
-                        clipBehavior: Clip.antiAlias,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: Color(0x33FFFFFF)),
-                        ),
-                        child: InkWell(
-                          onTap: onTap,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  'Lihat Jadwal',
-                                  style: AppText.titleSm.copyWith(
-                                    fontSize: 14,
-                                    color: white,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                const Icon(
-                                  FLucideIcons.arrowRight,
-                                  size: 18,
-                                  color: white,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      child: _ScheduleButton(onTap: onTap),
                     ),
                   ],
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pil "Tayang Hari Ini" dengan titik hijau.
+class _NowShowingPill extends StatelessWidget {
+  const _NowShowingPill();
+
+  @override
+  Widget build(BuildContext context) {
+    final fCustomColors = context.fCustomColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0x26FFFFFF),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: fCustomColors.success,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Tayang Hari Ini',
+            style: AppText.labelSm.copyWith(
+              fontSize: 11,
+              color: const Color(0xFFFFFFFF),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tombol "Lihat Jadwal" di atas gradien hero.
+class _ScheduleButton extends StatelessWidget {
+  const _ScheduleButton({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fColors = context.fColors;
+    const whiteColor = Color(0xFFFFFFFF);
+
+    return Material(
+      color: fColors.primary,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: Color(0x33FFFFFF)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Lihat Jadwal',
+                style: AppText.titleSm.copyWith(
+                  fontSize: 14,
+                  color: whiteColor,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(FLucideIcons.arrowRight, size: 18, color: whiteColor),
+            ],
+          ),
         ),
       ),
     );
