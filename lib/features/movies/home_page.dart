@@ -1,4 +1,5 @@
 import 'package:forui/forui.dart';
+import 'package:fretix/core/models/index.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,7 @@ import 'package:fretix/core/theme/index.dart';
 import 'package:fretix/core/utils/index.dart';
 
 import 'home_controller.dart';
+import 'movie_detail_sheet.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -30,6 +32,12 @@ class HomePage extends StatelessWidget {
         final comingSoonMovies = controller.comingSoonMovies;
         final heroMovie = controller.getHeroMovie;
 
+        void openDetail(Movie movie) => showMovieDetail(
+          context,
+          movie: movie,
+          date: controller.selectedDate,
+        );
+
         return SingleChildScrollView(
           controller: controller.scrollController,
           padding: EdgeInsets.symmetric(
@@ -42,7 +50,11 @@ class HomePage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (heroMovie != null) HeroBanner(movie: heroMovie),
+                  if (heroMovie != null)
+                    HeroBanner(
+                      movie: heroMovie,
+                      onTap: () => openDetail(heroMovie),
+                    ),
                   const SizedBox(height: 24),
                   _SectionHeader(
                     title: 'Pilih Tanggal',
@@ -67,7 +79,10 @@ class HomePage extends StatelessWidget {
                       if (nowShowingMovies.isEmpty)
                         const Text('Belum ada film yang tayang.')
                       else
-                        MovieGrid(movies: nowShowingMovies.toList()),
+                        MovieGrid(
+                          movies: nowShowingMovies.toList(),
+                          onMovieTap: openDetail,
+                        ),
                     ],
                   ),
                   const SizedBox(height: 28),
@@ -90,9 +105,11 @@ class HomePage extends StatelessWidget {
                                   padding: const EdgeInsets.only(right: 14),
                                   child: SizedBox(
                                     width: 144,
+                                    // daftar horizontal "Segera Tayang" di mobile
                                     child: MovieCard(
                                       movie: movie,
                                       upcoming: true,
+                                      onTap: () => openDetail(movie),
                                     ),
                                   ),
                                 ),
@@ -103,6 +120,7 @@ class HomePage extends StatelessWidget {
                         MovieGrid(
                           movies: comingSoonMovies.toList(),
                           upcoming: true,
+                          onMovieTap: openDetail,
                         ),
                     ],
                   ),

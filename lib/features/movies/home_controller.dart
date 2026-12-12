@@ -29,11 +29,17 @@ class HomeController extends GetxController {
   /// Permintaan scroll dari navbar yang menunggu data selesai dimuat.
   HomeSection? _pendingSection;
 
-  Movie? get getHeroMovie =>
-      nowShowingMovies.isEmpty ? null : nowShowingMovies.first;
-
   String get selectedMonthLabel =>
       bulanTahun(availableDates[selectedDateIndex.value]);
+
+  DateTime get selectedDate => availableDates[selectedDateIndex.value];
+
+  Movie? get getHeroMovie {
+    final featuredMovie = nowShowingMovies
+        .where((movie) => movie.isFeatured)
+        .firstOrNull;
+    return featuredMovie ?? nowShowingMovies.firstOrNull;
+  }
 
   @override
   void onInit() {

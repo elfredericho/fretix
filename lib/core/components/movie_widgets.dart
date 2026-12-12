@@ -135,10 +135,16 @@ class MovieCard extends StatelessWidget {
 }
 
 class MovieGrid extends StatelessWidget {
-  const MovieGrid({super.key, required this.movies, this.upcoming = false});
+  const MovieGrid({
+    super.key,
+    required this.movies,
+    this.upcoming = false,
+    this.onMovieTap,
+  });
 
   final List<Movie> movies;
   final bool upcoming;
+  final ValueChanged<Movie>? onMovieTap;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +164,11 @@ class MovieGrid extends StatelessWidget {
             for (final movie in movies)
               SizedBox(
                 width: cardWidth,
-                child: MovieCard(movie: movie, upcoming: upcoming),
+                child: MovieCard(
+                  movie: movie,
+                  upcoming: upcoming,
+                  onTap: onMovieTap == null ? null : () => onMovieTap!(movie),
+                ),
               ),
           ],
         );

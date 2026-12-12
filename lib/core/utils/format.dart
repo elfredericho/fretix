@@ -59,3 +59,16 @@ String tanggalPendek(DateTime d) => '${d.day} ${bulanSingkat(d)}';
 
 /// Sab, 12 Des
 String tanggalSingkat(DateTime d) => '${hariSingkat(d)}, ${tanggalPendek(d)}';
+
+/// 18:45
+String formatJam(DateTime time) =>
+    '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
+/// 40000 jadi Rp40k (kalau bukan kelipatan 1000, pakai format penuh).
+String formatRupiahSingkat(int amount) =>
+    amount % 1000 == 0 ? 'Rp${amount ~/ 1000}k' : formatRupiah(amount);
+
+bool isSameDay(DateTime first, DateTime second) =>
+    first.year == second.year &&
+    first.month == second.month &&
+    first.day == second.day;

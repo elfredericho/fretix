@@ -93,7 +93,6 @@ class HeroBanner extends StatelessWidget {
   }
 }
 
-/// Pil "Tayang Hari Ini" dengan titik hijau.
 class _NowShowingPill extends StatelessWidget {
   const _NowShowingPill();
 
