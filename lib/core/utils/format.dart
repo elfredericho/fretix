@@ -1,0 +1,61 @@
+const _hari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+const _bulan = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+const _bulanPanjang = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+/// 40000 -> Rp40.000
+String formatRupiah(int amount) {
+  final s = amount.toString();
+  final buf = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) buf.write('.');
+    buf.write(s[i]);
+  }
+  return 'Rp$buf';
+}
+
+/// 125 -> 2j 5m
+String formatDurasi(int minutes) {
+  final h = minutes ~/ 60;
+  final m = minutes % 60;
+  if (h == 0) return '${m}m';
+  if (m == 0) return '${h}j';
+  return '${h}j ${m}m';
+}
+
+String hariSingkat(DateTime d) => _hari[d.weekday - 1];
+String bulanSingkat(DateTime d) => _bulan[d.month - 1];
+
+/// Desember 2026
+String bulanTahun(DateTime d) => '${_bulanPanjang[d.month - 1]} ${d.year}';
+
+/// 24 Des
+String tanggalPendek(DateTime d) => '${d.day} ${bulanSingkat(d)}';
+
+/// Sab, 12 Des
+String tanggalSingkat(DateTime d) => '${hariSingkat(d)}, ${tanggalPendek(d)}';
