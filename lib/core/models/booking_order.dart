@@ -1,4 +1,5 @@
-/// Data pesanan dari fungsi get_pending_order / hold_seats / pay_order.
+import 'movie.dart';
+
 class BookingOrder {
   const BookingOrder({
     required this.bookingCode,
@@ -18,6 +19,8 @@ class BookingOrder {
     this.showtimeId,
     this.movieId,
     this.buyerName,
+    this.usedAt,
+    this.posterUrl,
   });
 
   final String bookingCode;
@@ -41,12 +44,28 @@ class BookingOrder {
   /// ['C4', 'C5']
   final List<String> seatLabels;
   final String? buyerName;
+  final DateTime? usedAt;
+  final String? posterUrl;
+
+  bool get isPaid => status == 'paid';
+  bool get isUsed => usedAt != null;
 
   bool get isPremium => studioType == 'premium';
   String get seatNoun => isPremium ? 'kasur' : 'kursi';
   String get studioTypeLabel => isPremium ? 'Premium Lounge' : 'Reguler';
   int get seatCount => seatLabels.length;
   int get unitPrice => seatCount == 0 ? 0 : ticketTotal ~/ seatCount;
+
+  /// Untuk menampilkan poster lewat PosterArt.
+  Movie toMovie() => Movie(
+    id: movieId ?? 0,
+    title: movieTitle,
+    genre: genre,
+    durationMin: durationMin,
+    ageRating: ageRating,
+    status: 'now',
+    posterUrl: posterUrl,
+  );
 
   factory BookingOrder.fromMap(Map<String, dynamic> map) => BookingOrder(
     bookingCode: map['booking_code'] as String,
@@ -66,5 +85,9 @@ class BookingOrder {
     startsAt: DateTime.parse(map['starts_at'] as String).toLocal(),
     seatLabels: ((map['seats'] as List?) ?? const []).cast<String>(),
     buyerName: map['buyer_name'] as String?,
+    usedAt: map['used_at'] == null
+        ? null
+        : DateTime.parse(map['used_at'] as String).toLocal(),
+    posterUrl: map['poster_url'] as String?,
   );
 }

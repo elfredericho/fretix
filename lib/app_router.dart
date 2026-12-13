@@ -1,14 +1,16 @@
 import 'package:forui/forui.dart';
 import 'package:fretix/core/components/index.dart';
+import 'package:fretix/core/models/index.dart';
 import 'package:fretix/core/theme/index.dart';
 import 'package:fretix/core/utils/index.dart';
 import 'package:fretix/features/movies/home_page.dart';
 import 'package:fretix/features/schedule/schedule_page.dart';
 import 'package:fretix/features/seats/seat_page.dart';
 import 'package:fretix/features/checkout/checkout_page.dart';
-import 'package:fretix/features/payment/payment_controller.dart'
-    show PaymentMethod;
+import 'package:fretix/features/payment/payment_controller.dart';
 import 'package:fretix/features/payment/payment_page.dart';
+import 'package:fretix/features/tickets/ticket_lookup_page.dart';
+import 'package:fretix/features/tickets/ticket_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,12 +67,17 @@ final appRouter = GoRouter(
           ),
         ),
         GoRoute(
-          path: '/tiket/:bookingCode',
-          builder: (context, state) => const _Placeholder('E-Tiket'),
+          path: '/cek-tiket',
+          builder: (context, state) => const TicketLookupPage(),
         ),
         GoRoute(
-          path: '/cek-tiket',
-          builder: (context, state) => const _Placeholder('Cek Tiket'),
+          path: '/tiket/:bookingCode',
+          builder: (context, state) => TicketPage(
+            bookingCode: state.pathParameters['bookingCode'] ?? '',
+            initialOrder: state.extra is BookingOrder
+                ? state.extra as BookingOrder
+                : null,
+          ),
         ),
       ],
     ),
@@ -79,7 +86,14 @@ final appRouter = GoRouter(
 
 /// Halaman alur pemesanan punya title bar sendiri di layar sempit,
 /// jadi navbar atas disembunyikan di sana.
-const _flowRoutePrefixes = ['/jadwal', '/kursi', '/checkout', '/pembayaran'];
+const _flowRoutePrefixes = [
+  '/jadwal',
+  '/kursi',
+  '/checkout',
+  '/pembayaran',
+  '/tiket',
+  '/cek-tiket',
+];
 
 /// Kerangka semua halaman pelanggan: bar di atas, isi halaman di bawah.
 class AppShell extends StatelessWidget {

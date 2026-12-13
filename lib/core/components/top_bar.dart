@@ -125,15 +125,17 @@ class _CheckTicketButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final fColors = context.fColors;
     final fTypography = context.fTypography;
+
     return Material(
-      color: fColors.secondary,
+      color: const Color(0x00000000),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: fColors.border),
+        side: BorderSide(color: fColors.primary.withValues(alpha: 0.5)),
       ),
       child: InkWell(
         onTap: onTap,
+        hoverColor: fColors.primary.withValues(alpha: 0.06),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: SizedBox(
@@ -141,12 +143,13 @@ class _CheckTicketButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(FLucideIcons.ticket, size: 18, color: fColors.foreground),
+                Icon(FLucideIcons.ticket, size: 18, color: fColors.primary),
                 const SizedBox(width: 6),
                 Text(
                   'Cek Tiket',
                   style: fTypography.body.xs2.copyWith(
-                    color: fColors.foreground,
+                    fontWeight: FontWeight.w600,
+                    color: fColors.primary,
                   ),
                 ),
               ],
