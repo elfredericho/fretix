@@ -76,3 +76,7 @@ bool isSameDay(DateTime first, DateTime second) =>
 /// 2026-12-12 (untuk parameter alamat halaman)
 String formatTanggalIso(DateTime date) =>
     '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+/// kasur jadi Kasur
+String capitalize(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);

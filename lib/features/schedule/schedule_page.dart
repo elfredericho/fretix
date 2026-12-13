@@ -36,7 +36,7 @@ class SchedulePage extends StatelessWidget {
         final movie = controller.movie.value;
 
         if (errorMessage != null) {
-          return _ErrorState(message: errorMessage, onRetry: controller.load);
+          return ErrorState(message: errorMessage, onRetry: controller.load);
         }
         if (isLoading || movie == null) {
           return const Center(child: FCircularProgress());
@@ -710,7 +710,6 @@ class _StudioCard extends StatelessWidget {
 
     final studio = schedule.studio;
     final typeLabel = studio.isPremium ? 'Premium Lounge' : 'Reguler';
-    final seatLabel = studio.isPremium ? 'kursi kasur' : 'kursi';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -741,41 +740,13 @@ class _StudioCard extends StatelessWidget {
                           ),
                         ),
                         if (studio.isPremium)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: fColors.primary,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.star_rounded,
-                                  size: 12,
-                                  color: fCustomColors.accent,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Premium',
-                                  style: fTypography.body.xs2.copyWith(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: fColors.primaryForeground,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          const PremiumBadge(label: 'Premium'),
                       ],
                     ),
                     if (studio.isPremium) ...[
                       const SizedBox(height: 2),
                       Text(
-                        'Kursi kasur, bisa rebahan',
+                        'Kasur untuk 2 orang, bisa rebahan',
                         style: fTypography.body.xs2.copyWith(
                           color: fColors.mutedForeground,
                         ),
@@ -786,7 +757,7 @@ class _StudioCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '${studio.capacity} $seatLabel',
+                '${studio.capacity} ${studio.seatNoun}',
                 style: fTypography.body.xs2.copyWith(
                   fontSize: 11,
                   color: fColors.mutedForeground,
@@ -856,48 +827,6 @@ class _EmptySchedule extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final fColors = context.fColors;
-    final fTypography = context.fTypography;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: fTypography.body.xs.copyWith(
-                color: fColors.mutedForeground,
-              ),
-            ),
-            const SizedBox(height: 12),
-            GestureDetector(
-              onTap: onRetry,
-              child: Text(
-                'Coba lagi',
-                style: fTypography.body.xs.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: fColors.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

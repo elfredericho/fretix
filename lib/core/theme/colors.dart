@@ -60,6 +60,7 @@ class FCustomColors extends ThemeExtension<FCustomColors> {
   final Color seatAvailableBorder;
   final Color seatSelected;
   final Color seatSold;
+  final Color seatBooked;
 
   const FCustomColors({
     required this.accent,
@@ -70,6 +71,7 @@ class FCustomColors extends ThemeExtension<FCustomColors> {
     required this.seatAvailableBorder,
     required this.seatSelected,
     required this.seatSold,
+    required this.seatBooked,
   });
 
   static const light = FCustomColors(
@@ -81,6 +83,7 @@ class FCustomColors extends ThemeExtension<FCustomColors> {
     seatAvailableBorder: Color(0xFFC9D0E0),
     seatSelected: Color(0xFFFFC400),
     seatSold: Color(0xFFE6E9F2),
+    seatBooked: Color(0xFFF28B8B),
   );
 
   static const dark = FCustomColors(
@@ -92,6 +95,7 @@ class FCustomColors extends ThemeExtension<FCustomColors> {
     seatAvailableBorder: Color(0xFF3A3D46),
     seatSelected: Color(0xFFFFC400),
     seatSold: Color(0xFF17181B),
+    seatBooked: Color(0xFF8F4A4A),
   );
 
   @override

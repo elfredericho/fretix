@@ -18,6 +18,8 @@ class Studio {
 
   bool get isPremium => type == 'premium';
   int get capacity => rowsCount * colsCount;
+  String get seatNoun => isPremium ? 'kasur' : 'kursi';
+  int get guestsPerSeat => isPremium ? 2 : 1;
 
   factory Studio.fromMap(Map<String, dynamic> map) => Studio(
     id: map['id'] as int,

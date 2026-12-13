@@ -4,6 +4,8 @@ import 'package:fretix/core/theme/index.dart';
 import 'package:fretix/core/utils/index.dart';
 import 'package:fretix/features/movies/home_page.dart';
 import 'package:fretix/features/schedule/schedule_page.dart';
+import 'package:fretix/features/seats/seat_page.dart';
+import 'package:fretix/features/checkout/checkout_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,8 +20,9 @@ final appRouter = GoRouter(
           path: '/jadwal/:movieId',
           builder: (context, state) {
             final movieId = int.tryParse(state.pathParameters['movieId'] ?? '');
-            if (movieId == null)
+            if (movieId == null) {
               return const _Placeholder('Film tidak ditemukan');
+            }
             return SchedulePage(
               movieId: movieId,
               initialDate: DateTime.tryParse(
@@ -33,7 +36,25 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/kursi/:showtimeId',
-          builder: (context, state) => const _Placeholder('Pilih Kursi'),
+          builder: (context, state) {
+            final showtimeId = int.tryParse(
+              state.pathParameters['showtimeId'] ?? '',
+            );
+            if (showtimeId == null) {
+              return const _Placeholder('Jadwal tidak ditemukan');
+            }
+            return SeatPage(showtimeId: showtimeId);
+          },
+        ),
+        GoRoute(
+          path: '/checkout/:bookingCode',
+          builder: (context, state) => CheckoutPage(
+            bookingCode: state.pathParameters['bookingCode'] ?? '',
+          ),
+        ),
+        GoRoute(
+          path: '/pembayaran/:bookingCode',
+          builder: (context, state) => const _Placeholder('Pembayaran'),
         ),
         GoRoute(
           path: '/cek-tiket',
@@ -46,7 +67,7 @@ final appRouter = GoRouter(
 
 /// Halaman alur pemesanan punya title bar sendiri di layar sempit,
 /// jadi navbar atas disembunyikan di sana.
-const _flowRoutePrefixes = ['/jadwal', '/kursi'];
+const _flowRoutePrefixes = ['/jadwal', '/kursi', '/checkout', '/pembayaran'];
 
 /// Kerangka semua halaman pelanggan: bar di atas, isi halaman di bawah.
 class AppShell extends StatelessWidget {

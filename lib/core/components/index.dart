@@ -7,3 +7,6 @@ export 'top_bar.dart';
 export 'showtime_widgets.dart';
 export 'confirm_dialog.dart';
 export 'page_title_bar.dart';
+export 'seat_widgets.dart';
+export 'error_state.dart';
+export 'order_widgets.dart';

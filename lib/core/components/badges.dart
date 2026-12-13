@@ -54,3 +54,40 @@ class ReleaseDateBadge extends StatelessWidget {
     );
   }
 }
+
+/// Pil "Premium": cobalt dengan bintang kuning (sesuai design system).
+class PremiumBadge extends StatelessWidget {
+  const PremiumBadge({super.key, this.label = 'Premium Lounge'});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final fColors = context.fColors;
+    final fCustomColors = context.fCustomColors;
+    final fTypography = context.fTypography;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: fColors.primary,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star_rounded, size: 12, color: fCustomColors.accent),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: fTypography.body.xs2.copyWith(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: fColors.primaryForeground,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
