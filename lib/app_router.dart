@@ -6,6 +6,9 @@ import 'package:fretix/features/movies/home_page.dart';
 import 'package:fretix/features/schedule/schedule_page.dart';
 import 'package:fretix/features/seats/seat_page.dart';
 import 'package:fretix/features/checkout/checkout_page.dart';
+import 'package:fretix/features/payment/payment_controller.dart'
+    show PaymentMethod;
+import 'package:fretix/features/payment/payment_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,7 +57,16 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/pembayaran/:bookingCode',
-          builder: (context, state) => const _Placeholder('Pembayaran'),
+          builder: (context, state) => PaymentPage(
+            bookingCode: state.pathParameters['bookingCode'] ?? '',
+            method: state.uri.queryParameters['method'] == 'qris'
+                ? PaymentMethod.qris
+                : PaymentMethod.bank,
+          ),
+        ),
+        GoRoute(
+          path: '/tiket/:bookingCode',
+          builder: (context, state) => const _Placeholder('E-Tiket'),
         ),
         GoRoute(
           path: '/cek-tiket',
@@ -83,11 +95,14 @@ class AppShell extends StatelessWidget {
 
     return FScaffold(
       child: SafeArea(
-        child: Column(
-          children: [
-            if (showTopBar) TopBar(currentPath: location),
-            Expanded(child: child),
-          ],
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            children: [
+              if (showTopBar) TopBar(currentPath: location),
+              Expanded(child: child),
+            ],
+          ),
         ),
       ),
     );

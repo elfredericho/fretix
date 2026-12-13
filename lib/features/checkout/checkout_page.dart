@@ -723,43 +723,40 @@ class _BuyerForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: Obx(
-        () => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _TextInput(
-              label: 'Nama Lengkap',
-              hintText: 'Nama lengkap',
-              textController: controller.nameController,
-              errorText: controller.nameError.value,
-              onChanged: (_) => controller.nameError.value = null,
-            ),
-            const SizedBox(height: 16),
-            _TextInput(
-              label: 'Nomor WhatsApp',
-              hintText: '812-3456-7890',
-              textController: controller.whatsappController,
-              errorText: controller.whatsappError.value,
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9 \-]')),
-              ],
-              prefix: const _PhonePrefix(),
-              onChanged: (_) => controller.whatsappError.value = null,
-            ),
-            const SizedBox(height: 16),
-            _TextInput(
-              label: 'Email (opsional)',
-              hintText: 'nama@email.com',
-              textController: controller.emailController,
-              errorText: controller.emailError.value,
-              keyboardType: TextInputType.emailAddress,
-              onChanged: (_) => controller.emailError.value = null,
-            ),
-          ],
-        ),
+    return Obx(
+      () => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _TextInput(
+            label: 'Nama Lengkap',
+            hintText: 'Nama lengkap',
+            textController: controller.nameController,
+            errorText: controller.nameError.value,
+            onChanged: (_) => controller.nameError.value = null,
+          ),
+          const SizedBox(height: 16),
+          _TextInput(
+            label: 'Nomor WhatsApp',
+            hintText: '812-3456-7890',
+            textController: controller.whatsappController,
+            errorText: controller.whatsappError.value,
+            keyboardType: TextInputType.phone,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9 \-]')),
+            ],
+            prefix: const _PhonePrefix(),
+            onChanged: (_) => controller.whatsappError.value = null,
+          ),
+          const SizedBox(height: 16),
+          _TextInput(
+            label: 'Email (opsional)',
+            hintText: 'nama@email.com',
+            textController: controller.emailController,
+            errorText: controller.emailError.value,
+            keyboardType: TextInputType.emailAddress,
+            onChanged: (_) => controller.emailError.value = null,
+          ),
+        ],
       ),
     );
   }

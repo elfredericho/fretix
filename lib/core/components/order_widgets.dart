@@ -1,6 +1,11 @@
 import 'package:fretix/core/theme/index.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:forui/forui.dart';
+
 import 'badges.dart';
 
 /// Baris "label ... nilai [badge]" untuk ringkasan pesanan.
@@ -100,6 +105,76 @@ class NoticeText extends StatelessWidget {
         style: fTypography.body.xs2.copyWith(
           fontWeight: FontWeight.w500,
           color: fColors.destructive,
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol "Salin": menyalin teks ke clipboard, label berubah jadi "Disalin!".
+class CopyButton extends StatefulWidget {
+  const CopyButton({super.key, required this.text});
+
+  final String text;
+
+  @override
+  State<CopyButton> createState() => _CopyButtonState();
+}
+
+class _CopyButtonState extends State<CopyButton> {
+  bool _isCopied = false;
+  Timer? _resetTimer;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.text));
+    if (!mounted) return;
+    setState(() => _isCopied = true);
+    _resetTimer?.cancel();
+    _resetTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _isCopied = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fColors = context.fColors;
+    final fTypography = context.fTypography;
+
+    return Material(
+      color: fColors.background,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: fColors.border),
+      ),
+      child: InkWell(
+        onTap: _copy,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _isCopied ? FLucideIcons.check : FLucideIcons.copy,
+                size: 16,
+                color: fColors.primary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                _isCopied ? 'Disalin!' : 'Salin',
+                style: fTypography.body.xs2.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: fColors.primary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
