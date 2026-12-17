@@ -20,6 +20,8 @@ class LabeledTextField extends StatelessWidget {
     this.maxLength,
     this.prefix,
     this.textStyle,
+    this.obscureText = false,
+    this.suffix,
   });
 
   final String label;
@@ -36,6 +38,8 @@ class LabeledTextField extends StatelessWidget {
   final int? maxLength;
   final Widget? prefix;
   final TextStyle? textStyle;
+  final bool obscureText;
+  final Widget? suffix;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +103,15 @@ class LabeledTextField extends StatelessWidget {
               hasError ? fColors.destructive : fColors.primary,
               width: 1.5,
             ),
+            suffixIcon: suffix,
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: 0,
+              minHeight: 0,
+            ),
           ),
+          obscureText: obscureText,
+          autocorrect: !obscureText,
+          enableSuggestions: !obscureText,
         ),
         if (hasError)
           Padding(

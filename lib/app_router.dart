@@ -1,6 +1,8 @@
 import 'package:forui/forui.dart';
+import 'package:fretix/core/auth_refresh.dart';
 import 'package:fretix/core/components/index.dart';
 import 'package:fretix/core/models/index.dart';
+import 'package:fretix/core/supabase_client.dart';
 import 'package:fretix/core/theme/index.dart';
 import 'package:fretix/core/utils/index.dart';
 import 'package:fretix/features/movies/home_page.dart';
@@ -11,11 +13,33 @@ import 'package:fretix/features/payment/payment_controller.dart';
 import 'package:fretix/features/payment/payment_page.dart';
 import 'package:fretix/features/tickets/ticket_lookup_page.dart';
 import 'package:fretix/features/tickets/ticket_page.dart';
+import 'package:fretix/features/admin/admin_login_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 final appRouter = GoRouter(
+  refreshListenable: AuthRefresh(),
+  redirect: (context, state) {
+    final path = state.uri.path;
+    final isLoggedIn = supabase.auth.currentSession != null;
+
+    // Halaman admin (kecuali login) wajib login.
+    if (path.startsWith('/admin') && path != '/admin/login' && !isLoggedIn) {
+      return '/admin/login';
+    }
+    // Sudah login, tidak perlu melihat halaman login lagi.
+    if (path == '/admin/login' && isLoggedIn) return '/admin';
+    return null;
+  },
   routes: [
+    GoRoute(
+      path: '/admin/login',
+      builder: (context, state) => const AdminLoginPage(),
+    ),
+    GoRoute(
+      path: '/admin',
+      builder: (context, state) => const _AdminPlaceholder(),
+    ),
     ShellRoute(
       builder: (context, state, child) =>
           AppShell(location: state.uri.path, child: child),
@@ -132,5 +156,48 @@ class _Placeholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final fTypography = context.fTypography;
     return Center(child: Text(title, style: fTypography.display.lg));
+  }
+}
+
+/// Sementara, sampai desain dashboard admin dikerjakan.
+class _AdminPlaceholder extends StatelessWidget {
+  const _AdminPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final fColors = context.fColors;
+    final fTypography = context.fTypography;
+
+    return FScaffold(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Dashboard Admin', style: fTypography.display.lg),
+              const SizedBox(height: 4),
+              Text(
+                supabase.auth.currentUser?.email ?? '',
+                style: fTypography.body.xs.copyWith(
+                  color: fColors.mutedForeground,
+                ),
+              ),
+              const SizedBox(height: 16),
+              GestureDetector(
+                onTap: () => supabase.auth.signOut(),
+                child: Text(
+                  'Keluar',
+                  style: fTypography.body.xs.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: fColors.destructive,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

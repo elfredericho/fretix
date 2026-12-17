@@ -616,9 +616,6 @@ class _QrisPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fColors = context.fColors;
-    final fTypography = context.fTypography;
-
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [Image.asset(PaymentConfig.qrisAssetPath)],

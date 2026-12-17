@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   forui: ^0.28.1
   get: ^4.7.3
   go_router: ^18.2.0
