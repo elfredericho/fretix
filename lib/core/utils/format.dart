@@ -80,3 +80,17 @@ String formatTanggalIso(DateTime date) =>
 /// kasur jadi Kasur
 String capitalize(String text) =>
     text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// 3240000 jadi Rp3,2jt, 850000 jadi Rp850rb
+String formatRupiahRingkas(int amount) {
+  if (amount >= 1000000) {
+    final millions = amount / 1000000;
+    var text = millions
+        .toStringAsFixed(millions >= 10 ? 0 : 1)
+        .replaceAll('.', ',');
+    if (text.endsWith(',0')) text = text.substring(0, text.length - 2);
+    return 'Rp${text}jt';
+  }
+  if (amount >= 1000) return 'Rp${(amount / 1000).round()}rb';
+  return 'Rp$amount';
+}

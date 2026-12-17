@@ -14,6 +14,7 @@ import 'package:fretix/features/payment/payment_page.dart';
 import 'package:fretix/features/tickets/ticket_lookup_page.dart';
 import 'package:fretix/features/tickets/ticket_page.dart';
 import 'package:fretix/features/admin/admin_login_page.dart';
+import 'package:fretix/features/admin/dashboard_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,9 +37,31 @@ final appRouter = GoRouter(
       path: '/admin/login',
       builder: (context, state) => const AdminLoginPage(),
     ),
-    GoRoute(
-      path: '/admin',
-      builder: (context, state) => const _AdminPlaceholder(),
+    ShellRoute(
+      builder: (context, state, child) =>
+          AdminShell(location: state.uri.path, child: child),
+      routes: [
+        GoRoute(
+          path: '/admin',
+          builder: (context, state) => const DashboardPage(),
+        ),
+        GoRoute(
+          path: '/admin/film',
+          builder: (context, state) => const _AdminSection('Film'),
+        ),
+        GoRoute(
+          path: '/admin/jadwal',
+          builder: (context, state) => const _AdminSection('Jadwal'),
+        ),
+        GoRoute(
+          path: '/admin/pesanan',
+          builder: (context, state) => const _AdminSection('Pesanan'),
+        ),
+        GoRoute(
+          path: '/admin/validasi',
+          builder: (context, state) => const _AdminSection('Validasi Tiket'),
+        ),
+      ],
     ),
     ShellRoute(
       builder: (context, state, child) =>
@@ -159,45 +182,15 @@ class _Placeholder extends StatelessWidget {
   }
 }
 
-/// Sementara, sampai desain dashboard admin dikerjakan.
-class _AdminPlaceholder extends StatelessWidget {
-  const _AdminPlaceholder();
+class _AdminSection extends StatelessWidget {
+  const _AdminSection(this.title);
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    final fColors = context.fColors;
-    final fTypography = context.fTypography;
-
-    return FScaffold(
-      child: Material(
-        type: MaterialType.transparency,
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Dashboard Admin', style: fTypography.display.lg),
-              const SizedBox(height: 4),
-              Text(
-                supabase.auth.currentUser?.email ?? '',
-                style: fTypography.body.xs.copyWith(
-                  color: fColors.mutedForeground,
-                ),
-              ),
-              const SizedBox(height: 16),
-              GestureDetector(
-                onTap: () => supabase.auth.signOut(),
-                child: Text(
-                  'Keluar',
-                  style: fTypography.body.xs.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: fColors.destructive,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return Center(
+      child: Text('$title segera hadir', style: context.fTypography.display.lg),
     );
   }
 }

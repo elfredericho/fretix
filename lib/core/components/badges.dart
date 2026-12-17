@@ -95,23 +95,33 @@ class PremiumBadge extends StatelessWidget {
 
 /// Status pesanan: Lunas, Menunggu, Kedaluwarsa, Dibatalkan, Sudah Digunakan.
 class OrderStatusBadge extends StatelessWidget {
-  const OrderStatusBadge(this.order, {super.key});
+  OrderStatusBadge(BookingOrder order, {super.key})
+    : status = order.status,
+      isUsed = order.isUsed;
 
-  final BookingOrder order;
+  /// Untuk data yang bukan BookingOrder (mis. daftar pesanan admin).
+  const OrderStatusBadge.fromStatus(
+    this.status, {
+    super.key,
+    this.isUsed = false,
+  });
+
+  final String status;
+  final bool isUsed;
 
   (String, Color) _labelAndColor(BuildContext context) {
     final fColors = context.fColors;
     final fCustomColors = context.fCustomColors;
 
-    if (order.isPaid && order.isUsed) {
+    if (status == 'paid' && isUsed) {
       return ('Sudah Digunakan', fColors.mutedForeground);
     }
-    return switch (order.status) {
+    return switch (status) {
       'paid' => ('Lunas', fCustomColors.success),
       'pending' => ('Menunggu', fCustomColors.warning),
       'expired' => ('Kedaluwarsa', fColors.destructive),
       'cancelled' => ('Dibatalkan', fColors.mutedForeground),
-      _ => (order.status, fColors.mutedForeground),
+      _ => (status, fColors.mutedForeground),
     };
   }
 
