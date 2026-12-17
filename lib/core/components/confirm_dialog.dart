@@ -12,6 +12,27 @@ Future<bool> showLeaveDialog(BuildContext context, LeavePrompt prompt) async {
   return shouldLeave ?? false;
 }
 
+/// Dialog konfirmasi umum (mis. hapus data). true = memilih [confirmLabel].
+Future<bool> showConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  String cancelLabel = 'Batal',
+  bool isDestructive = false,
+}) {
+  return showLeaveDialog(
+    context,
+    LeavePrompt(
+      title: title,
+      message: message,
+      stayLabel: cancelLabel,
+      leaveLabel: confirmLabel,
+      isDestructive: isDestructive,
+    ),
+  );
+}
+
 /// Menjalankan [navigate]. Kalau ada penjaga aktif, tanya pengguna dulu.
 Future<void> navigateWithLeaveGuard(
   BuildContext context,

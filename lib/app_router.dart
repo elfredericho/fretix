@@ -15,6 +15,7 @@ import 'package:fretix/features/tickets/ticket_lookup_page.dart';
 import 'package:fretix/features/tickets/ticket_page.dart';
 import 'package:fretix/features/admin/admin_login_page.dart';
 import 'package:fretix/features/admin/dashboard_page.dart';
+import 'package:fretix/features/admin/films_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,7 +48,7 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/admin/film',
-          builder: (context, state) => const _AdminSection('Film'),
+          builder: (context, state) => const FilmsPage(),
         ),
         GoRoute(
           path: '/admin/jadwal',

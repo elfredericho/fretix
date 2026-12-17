@@ -94,3 +94,7 @@ String formatRupiahRingkas(int amount) {
   if (amount >= 1000) return 'Rp${(amount / 1000).round()}rb';
   return 'Rp$amount';
 }
+
+/// 24 Des 2026
+String tanggalDenganTahun(DateTime date) =>
+    '${date.day} ${bulanSingkat(date)} ${date.year}';

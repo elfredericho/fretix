@@ -13,12 +13,16 @@ class _AdminNavItem {
     required this.path,
     required this.icon,
     required this.activeIcon,
+    this.pageTitle,
   });
 
   final String label;
   final String path;
   final IconData icon;
   final IconData activeIcon;
+  final String? pageTitle;
+
+  String get title => pageTitle ?? label;
 
   bool isActive(String location) =>
       path == '/admin' ? location == '/admin' : location.startsWith(path);
@@ -59,7 +63,7 @@ const _adminNavItems = [
 
 String _titleFor(String location) {
   for (final item in _adminNavItems) {
-    if (item.isActive(location)) return item.label;
+    if (item.isActive(location)) return item.title;
   }
   return 'Admin';
 }
