@@ -30,7 +30,6 @@ class HomePage extends StatelessWidget {
 
         final nowShowingMovies = controller.nowShowingMovies;
         final comingSoonMovies = controller.comingSoonMovies;
-        final heroMovie = controller.getHeroMovie;
 
         void openDetail(Movie movie) => showMovieDetail(
           context,
@@ -50,11 +49,18 @@ class HomePage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (heroMovie != null)
-                    HeroBanner(
-                      movie: heroMovie,
-                      onTap: () => openDetail(heroMovie),
-                    ),
+                  Obx(() {
+                    final heroMovies = controller.heroMovies;
+                    if (heroMovies.isEmpty) return const SizedBox.shrink();
+
+                    return HeroCarousel(
+                      movies: heroMovies,
+                      activeIndex:
+                          controller.heroIndex.value % heroMovies.length,
+                      onIndexChanged: controller.goToHero,
+                      onMovieTap: openDetail,
+                    );
+                  }),
                   const SizedBox(height: 24),
                   _SectionHeader(
                     title: 'Pilih Tanggal',

@@ -705,7 +705,6 @@ class _StudioCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fColors = context.fColors;
-    final fCustomColors = context.fCustomColors;
     final fTypography = context.fTypography;
 
     final studio = schedule.studio;

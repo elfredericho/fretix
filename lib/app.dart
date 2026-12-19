@@ -11,6 +11,7 @@ class FretixApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = lightTheme;
     return MaterialApp.router(
+      title: "FRETIX",
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter,
       theme: theme.toApproximateMaterialTheme(),

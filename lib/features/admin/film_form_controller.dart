@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fretix/core/models/index.dart';
 import 'package:fretix/core/supabase_client.dart';

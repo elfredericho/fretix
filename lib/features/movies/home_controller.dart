@@ -9,6 +9,7 @@ class HomeController extends GetxController {
   final RxList<Movie> comingSoonMovies = RxList<Movie>([]);
   final RxBool isLoading = RxBool(true);
   final RxnString errorMessage = RxnString();
+  final RxInt heroIndex = RxInt(0);
 
   final List<DateTime> availableDates = () {
     final currentTime = DateTime.now();
@@ -34,11 +35,21 @@ class HomeController extends GetxController {
 
   DateTime get selectedDate => availableDates[selectedDateIndex.value];
 
-  Movie? get getHeroMovie {
-    final featuredMovie = nowShowingMovies
+  List<Movie> get heroMovies {
+    final featuredMovies = nowShowingMovies
         .where((movie) => movie.isFeatured)
-        .firstOrNull;
-    return featuredMovie ?? nowShowingMovies.firstOrNull;
+        .take(5)
+        .toList();
+    if (featuredMovies.isNotEmpty) return featuredMovies;
+
+    final firstMovie = nowShowingMovies.firstOrNull;
+    return firstMovie == null ? [] : [firstMovie];
+  }
+
+  void goToHero(int index) {
+    final count = heroMovies.length;
+    if (count == 0) return;
+    heroIndex.value = (index % count + count) % count;
   }
 
   @override

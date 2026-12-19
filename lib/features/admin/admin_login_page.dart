@@ -27,6 +27,7 @@ class AdminLoginPage extends StatelessWidget {
     return GetBuilder<AdminLoginController>(
       init: AdminLoginController(),
       builder: (controller) => FScaffold(
+        childPad: false,
         child: Material(
           type: MaterialType.transparency,
           child: isSplit

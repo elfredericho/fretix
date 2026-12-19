@@ -84,24 +84,29 @@ class AdminShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
 
-    return FScaffold(
-      child: Material(
-        type: MaterialType.transparency,
-        child: isDesktop
-            ? Row(
-                children: [
-                  _Sidebar(location: location),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _DesktopTopBar(title: _titleFor(location)),
-                        Expanded(child: child),
-                      ],
+    return Title(
+      title: '${_titleFor(location)} · FRETIX Admin',
+      color: context.fColors.primary,
+      child: FScaffold(
+        childPad: false,
+        child: Material(
+          type: MaterialType.transparency,
+          child: isDesktop
+              ? Row(
+                  children: [
+                    _Sidebar(location: location),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _DesktopTopBar(title: _titleFor(location)),
+                          Expanded(child: child),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              )
-            : _MobileLayout(location: location, child: child),
+                  ],
+                )
+              : _MobileLayout(location: location, child: child),
+        ),
       ),
     );
   }
@@ -319,10 +324,10 @@ class _MobileLayoutState extends State<_MobileLayout> {
   Widget build(BuildContext context) {
     const animationDuration = Duration(milliseconds: 200);
 
-    return SafeArea(
-      child: Stack(
-        children: [
-          Column(
+    return Stack(
+      children: [
+        SafeArea(
+          child: Column(
             children: [
               _MobileTopBar(
                 title: _titleFor(widget.location),
@@ -331,33 +336,33 @@ class _MobileLayoutState extends State<_MobileLayout> {
               Expanded(child: widget.child),
             ],
           ),
-          Positioned.fill(
-            child: IgnorePointer(
-              ignoring: !_isDrawerOpen,
-              child: AnimatedOpacity(
-                opacity: _isDrawerOpen ? 1 : 0,
-                duration: animationDuration,
-                child: GestureDetector(
-                  onTap: _closeDrawer,
-                  child: const ColoredBox(color: Color(0x4D0F172A)),
-                ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: !_isDrawerOpen,
+            child: AnimatedOpacity(
+              opacity: _isDrawerOpen ? 1 : 0,
+              duration: animationDuration,
+              child: GestureDetector(
+                onTap: _closeDrawer,
+                child: const ColoredBox(color: Color(0x4D0F172A)),
               ),
             ),
           ),
-          Positioned(
-            top: 0,
-            bottom: 0,
-            left: 0,
-            width: 256,
-            child: AnimatedSlide(
-              offset: Offset(_isDrawerOpen ? 0 : -1, 0),
-              duration: animationDuration,
-              curve: Curves.easeOutCubic,
-              child: _Drawer(location: widget.location, onClose: _closeDrawer),
-            ),
+        ),
+        Positioned(
+          top: 0,
+          bottom: 0,
+          left: 0,
+          width: 256,
+          child: AnimatedSlide(
+            offset: Offset(_isDrawerOpen ? 0 : -1, 0),
+            duration: animationDuration,
+            curve: Curves.easeOutCubic,
+            child: _Drawer(location: widget.location, onClose: _closeDrawer),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -448,93 +453,95 @@ class _Drawer extends StatelessWidget {
         color: fColors.background,
         border: Border(right: BorderSide(color: fColors.border)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const FretixLogo(height: 30),
-              const SizedBox(width: 8),
-              const Spacer(),
-              Semantics(
-                label: 'Tutup menu',
-                button: true,
-                child: GestureDetector(
-                  onTap: onClose,
-                  behavior: HitTestBehavior.opaque,
-                  child: SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: Icon(
-                      Icons.close,
-                      size: 20,
-                      color: fColors.mutedForeground,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          for (final item in _adminNavItems)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: _NavTile(
-                item: item,
-                isActive: item.isActive(location),
-                onTap: () {
-                  onClose();
-                  context.go(item.path);
-                },
-              ),
-            ),
-          const Spacer(),
-          Container(height: 1, color: fColors.border),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: fColors.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  initial,
-                  style: fTypography.body.xs2.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: fColors.primaryForeground,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      email.isEmpty ? 'Admin' : email,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: fTypography.body.xs2.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      'Admin',
-                      style: fTypography.body.xs2.copyWith(
-                        fontSize: 11,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const FretixLogo(height: 30),
+                const SizedBox(width: 8),
+                const Spacer(),
+                Semantics(
+                  label: 'Tutup menu',
+                  button: true,
+                  child: GestureDetector(
+                    onTap: onClose,
+                    behavior: HitTestBehavior.opaque,
+                    child: SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Icon(
+                        Icons.close,
+                        size: 20,
                         color: fColors.mutedForeground,
                       ),
                     ),
-                  ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            for (final item in _adminNavItems)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: _NavTile(
+                  item: item,
+                  isActive: item.isActive(location),
+                  onTap: () {
+                    onClose();
+                    context.go(item.path);
+                  },
                 ),
               ),
-            ],
-          ),
-        ],
+            const Spacer(),
+            Container(height: 1, color: fColors.border),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: fColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    initial,
+                    style: fTypography.body.xs2.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: fColors.primaryForeground,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        email.isEmpty ? 'Admin' : email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: fTypography.body.xs2.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'Admin',
+                        style: fTypography.body.xs2.copyWith(
+                          fontSize: 11,
+                          color: fColors.mutedForeground,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
