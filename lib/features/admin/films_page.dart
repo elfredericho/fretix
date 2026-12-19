@@ -88,7 +88,7 @@ class _FilmsContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (notice != null) ...[
-              _NoticeBanner(
+              AdminNoticeBanner(
                 message: notice,
                 onDismiss: controller.dismissNotice,
               ),
@@ -515,12 +515,12 @@ class _FilmTableRow extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                _IconAction(
+                AdminIconAction(
                   icon: Icons.edit_outlined,
                   tooltip: 'Ubah',
                   onTap: onEdit,
                 ),
-                _IconAction(
+                AdminIconAction(
                   icon: Icons.delete_outline,
                   tooltip: 'Hapus',
                   onTap: onDelete,
@@ -564,41 +564,6 @@ class _StatusPill extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: color,
-        ),
-      ),
-    );
-  }
-}
-
-class _IconAction extends StatelessWidget {
-  const _IconAction({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-    this.isDestructive = false,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-  final bool isDestructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final fColors = context.fColors;
-    final accentColor = isDestructive ? fColors.destructive : fColors.primary;
-
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-        hoverColor: accentColor.withValues(alpha: 0.08),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(icon, size: 20, color: fColors.mutedForeground),
         ),
       ),
     );
@@ -735,12 +700,12 @@ class _FilmCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      _IconAction(
+                      AdminIconAction(
                         icon: Icons.edit_outlined,
                         tooltip: 'Ubah',
                         onTap: onEdit,
                       ),
-                      _IconAction(
+                      AdminIconAction(
                         icon: Icons.delete_outline,
                         tooltip: 'Hapus',
                         onTap: onDelete,
@@ -790,46 +755,6 @@ class _EmptyResult extends StatelessWidget {
                 : 'Tekan "Tambah Film" untuk menambahkan film pertama.',
             textAlign: TextAlign.center,
             style: fTypography.body.xs2.copyWith(
-              color: fColors.mutedForeground,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NoticeBanner extends StatelessWidget {
-  const _NoticeBanner({required this.message, required this.onDismiss});
-
-  final String message;
-  final VoidCallback onDismiss;
-
-  @override
-  Widget build(BuildContext context) {
-    final fColors = context.fColors;
-    final fTypography = context.fTypography;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: fColors.destructive.withValues(alpha: 0.06),
-        border: Border.all(color: fColors.destructive),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(FLucideIcons.circleAlert, size: 18, color: fColors.destructive),
-          const SizedBox(width: 10),
-          Expanded(child: Text(message, style: fTypography.body.xs2)),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: onDismiss,
-            behavior: HitTestBehavior.opaque,
-            child: Icon(
-              FLucideIcons.x,
-              size: 16,
               color: fColors.mutedForeground,
             ),
           ),

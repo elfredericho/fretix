@@ -46,6 +46,7 @@ const _adminNavItems = [
     path: '/admin/jadwal',
     icon: Icons.calendar_month_outlined,
     activeIcon: Icons.calendar_month,
+    pageTitle: 'Manajemen Jadwal',
   ),
   _AdminNavItem(
     label: 'Pesanan',

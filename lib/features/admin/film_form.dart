@@ -1,67 +1,23 @@
 import 'package:flutter/services.dart';
-import 'package:forui/forui.dart';
 import 'package:fretix/core/components/index.dart';
 import 'package:fretix/core/models/index.dart';
-import 'package:fretix/core/theme/index.dart';
-import 'package:fretix/core/utils/index.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'film_form_controller.dart';
 import 'films_controller.dart';
 
-/// Membuka form: drawer kanan di desktop, bottom sheet di layar sempit.
-/// Mengembalikan true kalau film tersimpan.
 Future<bool?> showFilmForm(BuildContext context, {Movie? movie}) {
-  final isDesktop = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
-
-  if (isDesktop) {
-    return showGeneralDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Tutup',
-      barrierColor: const Color(0x330F172A),
-      transitionDuration: const Duration(milliseconds: 220),
-      pageBuilder: (context, animation, secondaryAnimation) => Align(
-        alignment: Alignment.centerRight,
-        child: SizedBox(
-          width: 400,
-          height: double.infinity,
-          child: FilmFormView(movie: movie, isDrawer: true),
-        ),
-      ),
-      transitionBuilder: (context, animation, secondaryAnimation, child) =>
-          SlideTransition(
-            position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
-                .animate(
-                  CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeOutCubic,
-                  ),
-                ),
-            child: child,
-          ),
-    );
-  }
-
-  return showModalBottomSheet<bool>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    backgroundColor: const Color(0x00000000),
-    barrierColor: const Color(0x660F172A),
-    builder: (context) => FilmFormView(movie: movie, isDrawer: false),
+  return showFormPanel(
+    context,
+    builder: (context, isDrawer) =>
+        FilmFormView(movie: movie, isDrawer: isDrawer),
   );
 }
 
-void _closeForm(BuildContext context) =>
-    Navigator.of(context, rootNavigator: true).pop();
-
 Future<void> _save(BuildContext context, FilmFormController controller) async {
   final isSaved = await controller.save();
-  if (isSaved && context.mounted) {
-    Navigator.of(context, rootNavigator: true).pop(true);
-  }
+  if (isSaved && context.mounted) closeFormPanel(context, result: true);
 }
 
 class FilmFormView extends StatelessWidget {
@@ -75,261 +31,22 @@ class FilmFormView extends StatelessWidget {
     return GetBuilder<FilmFormController>(
       init: FilmFormController(movie: movie),
       tag: 'film_form_${movie?.id ?? 'new'}',
-      builder: (controller) => isDrawer
-          ? _DrawerFrame(controller: controller)
-          : _SheetFrame(controller: controller),
-    );
-  }
-}
-
-// ── Bingkai ──────────────────────────────────────────────────────────
-
-class _DrawerFrame extends StatelessWidget {
-  const _DrawerFrame({required this.controller});
-
-  final FilmFormController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final fColors = context.fColors;
-
-    return Material(
-      color: fColors.background,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(left: BorderSide(color: fColors.border)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _FormHeader(
-              title: controller.isEditing ? 'Ubah Film' : 'Tambah Film',
-              horizontalPadding: 24,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: _FormFields(controller: controller),
-              ),
-            ),
-            _FormFooter(controller: controller, horizontalPadding: 24),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SheetFrame extends StatelessWidget {
-  const _SheetFrame({required this.controller});
-
-  final FilmFormController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final fColors = context.fColors;
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.9;
-
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 150),
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Material(
-        color: fColors.background,
-        clipBehavior: Clip.antiAlias,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 10, bottom: 4),
-                child: Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: fColors.border,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                ),
-              ),
-              _FormHeader(
-                title: controller.isEditing ? 'Ubah Film' : 'Tambah Film',
-                horizontalPadding: 16,
-              ),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: _FormFields(controller: controller),
-                ),
-              ),
-              _FormFooter(controller: controller, horizontalPadding: 16),
-            ],
+      builder: (controller) => FormPanelFrame(
+        isDrawer: isDrawer,
+        title: controller.isEditing ? 'Ubah Film' : 'Tambah Film',
+        body: _FormFields(controller: controller),
+        footer: Obx(
+          () => FormPanelFooter(
+            horizontalPadding: isDrawer ? 24 : 16,
+            isSaving: controller.isSaving.value,
+            submitError: controller.submitError.value,
+            onSave: () => _save(context, controller),
           ),
         ),
       ),
     );
   }
 }
-
-class _FormHeader extends StatelessWidget {
-  const _FormHeader({required this.title, required this.horizontalPadding});
-
-  final String title;
-  final double horizontalPadding;
-
-  @override
-  Widget build(BuildContext context) {
-    final fColors = context.fColors;
-    final fTypography = context.fTypography;
-
-    return Container(
-      height: 56,
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: fColors.border)),
-      ),
-      child: Row(
-        children: [
-          Expanded(child: Text(title, style: fTypography.display.sm)),
-          Semantics(
-            label: 'Tutup',
-            button: true,
-            child: GestureDetector(
-              onTap: () => _closeForm(context),
-              behavior: HitTestBehavior.opaque,
-              child: SizedBox(
-                width: 36,
-                height: 36,
-                child: Icon(
-                  FLucideIcons.x,
-                  size: 20,
-                  color: fColors.mutedForeground,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FormFooter extends StatelessWidget {
-  const _FormFooter({
-    required this.controller,
-    required this.horizontalPadding,
-  });
-
-  final FilmFormController controller;
-  final double horizontalPadding;
-
-  @override
-  Widget build(BuildContext context) {
-    final fColors = context.fColors;
-
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        14,
-        horizontalPadding,
-        14,
-      ),
-      decoration: BoxDecoration(
-        color: fColors.background,
-        border: Border(top: BorderSide(color: fColors.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Obx(() {
-          final submitError = controller.submitError.value;
-          final isSaving = controller.isSaving.value;
-
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (submitError != null) NoticeText(submitError),
-              Row(
-                children: [
-                  Expanded(
-                    child: _FooterButton(
-                      label: 'Batal',
-                      isFilled: false,
-                      onTap: () => _closeForm(context),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _FooterButton(
-                      label: isSaving ? 'Menyimpan...' : 'Simpan',
-                      isFilled: true,
-                      onTap: isSaving ? null : () => _save(context, controller),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          );
-        }),
-      ),
-    );
-  }
-}
-
-class _FooterButton extends StatelessWidget {
-  const _FooterButton({
-    required this.label,
-    required this.isFilled,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isFilled;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final fColors = context.fColors;
-    final fTypography = context.fTypography;
-    final isDisabled = onTap == null;
-
-    return SizedBox(
-      height: 48,
-      child: Material(
-        color: isFilled
-            ? (isDisabled ? fColors.muted : fColors.primary)
-            : fColors.background,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: isFilled ? BorderSide.none : BorderSide(color: fColors.primary),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Center(
-            child: Text(
-              label,
-              style: fTypography.body.xs.copyWith(
-                fontWeight: FontWeight.w600,
-                color: isFilled
-                    ? (isDisabled
-                          ? fColors.mutedForeground
-                          : fColors.primaryForeground)
-                    : fColors.primary,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Isian ────────────────────────────────────────────────────────────
 
 class _FormFields extends StatelessWidget {
   const _FormFields({required this.controller});

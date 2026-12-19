@@ -165,6 +165,9 @@ class LabeledDropdown<T> extends StatelessWidget {
     required this.onChanged,
     this.label,
     this.height = 48,
+    this.isEnabled = true,
+    this.helperText,
+    this.errorText,
   });
 
   final T value;
@@ -172,6 +175,9 @@ class LabeledDropdown<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final String? label;
   final double height;
+  final bool isEnabled;
+  final String? helperText;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -215,12 +221,36 @@ class LabeledDropdown<T> extends StatelessWidget {
                     child: Text(option.label),
                   ),
               ],
-              onChanged: (selected) {
-                if (selected != null) onChanged(selected);
-              },
+              onChanged: isEnabled
+                  ? (selected) {
+                      if (selected != null) onChanged(selected);
+                    }
+                  : null,
             ),
           ),
         ),
+        if (errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              errorText!,
+              style: fTypography.body.xs2.copyWith(
+                fontSize: 11,
+                color: fColors.destructive,
+              ),
+            ),
+          )
+        else if (helperText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              helperText!,
+              style: fTypography.body.xs2.copyWith(
+                fontSize: 11,
+                color: fColors.mutedForeground,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -235,6 +265,8 @@ class LabeledDateField extends StatelessWidget {
     required this.onChanged,
     this.helperText,
     this.errorText,
+    this.isEnabled = true,
+    this.isClearable = true,
   });
 
   final String label;
@@ -242,6 +274,8 @@ class LabeledDateField extends StatelessWidget {
   final ValueChanged<DateTime?> onChanged;
   final String? helperText;
   final String? errorText;
+  final bool isEnabled;
+  final bool isClearable;
 
   Future<void> _pickDate(BuildContext context) async {
     final now = DateTime.now();
@@ -273,7 +307,7 @@ class LabeledDateField extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         GestureDetector(
-          onTap: () => _pickDate(context),
+          onTap: isEnabled ? () => _pickDate(context) : null,
           behavior: HitTestBehavior.opaque,
           child: Container(
             height: 48,
@@ -281,7 +315,7 @@ class LabeledDateField extends StatelessWidget {
             decoration: BoxDecoration(
               color: hasError
                   ? fColors.destructive.withValues(alpha: 0.06)
-                  : fColors.background,
+                  : (isEnabled ? fColors.background : fColors.secondary),
               border: Border.all(
                 color: hasError ? fColors.destructive : fColors.border,
               ),
@@ -301,7 +335,7 @@ class LabeledDateField extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (selected != null)
+                if (selected != null && isClearable && isEnabled)
                   GestureDetector(
                     onTap: () => onChanged(null),
                     behavior: HitTestBehavior.opaque,
@@ -493,6 +527,123 @@ class SearchField extends StatelessWidget {
           focusedBorder: border(fColors.primary, width: 1.5),
         ),
       ),
+    );
+  }
+}
+
+/// Kolom jam (24 jam): ketuk untuk memilih lewat pemilih jam.
+class LabeledTimeField extends StatelessWidget {
+  const LabeledTimeField({
+    super.key,
+    required this.label,
+    required this.minutesOfDay,
+    required this.onChanged,
+    this.helperText,
+    this.errorText,
+    this.isEnabled = true,
+  });
+
+  final String label;
+
+  /// Menit sejak tengah malam (17:30 = 1050), kosong = belum dipilih.
+  final int? minutesOfDay;
+  final ValueChanged<int> onChanged;
+  final String? helperText;
+  final String? errorText;
+  final bool isEnabled;
+
+  Future<void> _pickTime(BuildContext context) async {
+    final current = minutesOfDay ?? 10 * 60;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (picked != null) onChanged(picked.hour * 60 + picked.minute);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fColors = context.fColors;
+    final fTypography = context.fTypography;
+    final hasError = errorText != null;
+    final selected = minutesOfDay;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: fTypography.body.xs2.copyWith(
+            fontWeight: FontWeight.w500,
+            color: hasError ? fColors.destructive : fColors.foreground,
+          ),
+        ),
+        const SizedBox(height: 6),
+        GestureDetector(
+          onTap: isEnabled ? () => _pickTime(context) : null,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: hasError
+                  ? fColors.destructive.withValues(alpha: 0.06)
+                  : (isEnabled ? fColors.background : fColors.secondary),
+              border: Border.all(
+                color: hasError ? fColors.destructive : fColors.border,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    selected == null
+                        ? 'Pilih jam'
+                        : formatJamDariMenit(selected),
+                    style: fTypography.body.xs.copyWith(
+                      color: selected == null
+                          ? fColors.mutedForeground
+                          : fColors.foreground,
+                    ),
+                  ),
+                ),
+                Icon(
+                  FLucideIcons.clock4,
+                  size: 18,
+                  color: fColors.mutedForeground,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (hasError)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              errorText!,
+              style: fTypography.body.xs2.copyWith(
+                fontSize: 11,
+                color: fColors.destructive,
+              ),
+            ),
+          )
+        else if (helperText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              helperText!,
+              style: fTypography.body.xs2.copyWith(
+                fontSize: 11,
+                color: fColors.mutedForeground,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

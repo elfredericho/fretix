@@ -98,3 +98,8 @@ String formatRupiahRingkas(int amount) {
 /// 24 Des 2026
 String tanggalDenganTahun(DateTime date) =>
     '${date.day} ${bulanSingkat(date)} ${date.year}';
+
+/// 1050 (menit sejak tengah malam) jadi 17:30
+String formatJamDariMenit(int minutesOfDay) =>
+    '${(minutesOfDay ~/ 60).toString().padLeft(2, '0')}:'
+    '${(minutesOfDay % 60).toString().padLeft(2, '0')}';

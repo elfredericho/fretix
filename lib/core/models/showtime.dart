@@ -6,15 +6,15 @@ class Studio {
     required this.type,
     required this.rowsCount,
     required this.colsCount,
+    this.basePrice = 0,
   });
 
   final int id;
   final String name;
-
-  /// 'regular' atau 'premium'.
   final String type;
   final int rowsCount;
   final int colsCount;
+  final int basePrice;
 
   bool get isPremium => type == 'premium';
   int get capacity => rowsCount * colsCount;
@@ -27,6 +27,7 @@ class Studio {
     type: map['type'] as String,
     rowsCount: map['rows_count'] as int,
     colsCount: map['cols_count'] as int,
+    basePrice: (map['base_price'] as num?)?.toInt() ?? 0,
   );
 }
 
