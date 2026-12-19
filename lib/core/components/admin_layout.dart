@@ -53,6 +53,7 @@ const _adminNavItems = [
     path: '/admin/pesanan',
     icon: Icons.receipt_long_outlined,
     activeIcon: Icons.receipt_long,
+    pageTitle: 'Manajemen Pesanan',
   ),
   _AdminNavItem(
     label: 'Validasi Tiket',

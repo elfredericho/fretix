@@ -17,6 +17,7 @@ import 'package:fretix/features/admin/admin_login_page.dart';
 import 'package:fretix/features/admin/dashboard_page.dart';
 import 'package:fretix/features/admin/films_page.dart';
 import 'package:fretix/features/admin/schedules_page.dart';
+import 'package:fretix/features/admin/orders_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,7 +58,7 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/admin/pesanan',
-          builder: (context, state) => const _AdminSection('Pesanan'),
+          builder: (context, state) => const OrdersPage(),
         ),
         GoRoute(
           path: '/admin/validasi',

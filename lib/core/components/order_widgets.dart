@@ -113,9 +113,9 @@ class NoticeText extends StatelessWidget {
 
 /// Tombol "Salin": menyalin teks ke clipboard, label berubah jadi "Disalin!".
 class CopyButton extends StatefulWidget {
-  const CopyButton({super.key, required this.text});
+  const CopyButton({super.key, required this.text, this.label = 'Salin'});
 
-  final String text;
+  final String text, label;
 
   @override
   State<CopyButton> createState() => _CopyButtonState();
@@ -167,7 +167,7 @@ class _CopyButtonState extends State<CopyButton> {
               ),
               const SizedBox(width: 6),
               Text(
-                _isCopied ? 'Disalin!' : 'Salin',
+                _isCopied ? 'Disalin!' : widget.label,
                 style: fTypography.body.xs2.copyWith(
                   fontWeight: FontWeight.w600,
                   color: fColors.primary,

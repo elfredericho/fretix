@@ -103,3 +103,26 @@ String tanggalDenganTahun(DateTime date) =>
 String formatJamDariMenit(int minutesOfDay) =>
     '${(minutesOfDay ~/ 60).toString().padLeft(2, '0')}:'
     '${(minutesOfDay % 60).toString().padLeft(2, '0')}';
+
+/// 12 Des 2026 · 14:05
+String formatTanggalJam(DateTime time) =>
+    '${tanggalDenganTahun(time)} · ${formatJam(time)}';
+
+/// +628123456789 atau 628123456789 jadi 0812-3456-789
+String formatNomorTelepon(String raw) {
+  var digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.startsWith('62')) digits = '0${digits.substring(2)}';
+  if (digits.length <= 8) return digits;
+  return '${digits.substring(0, 4)}-${digits.substring(4, 8)}-${digits.substring(8)}';
+}
+
+/// Hari ini, Kemarin, atau Sab, 12 Des.
+String labelHari(DateTime date) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(date.year, date.month, date.day);
+  final difference = today.difference(day).inDays;
+  if (difference == 0) return 'Hari ini';
+  if (difference == 1) return 'Kemarin';
+  return tanggalSingkat(date);
+}

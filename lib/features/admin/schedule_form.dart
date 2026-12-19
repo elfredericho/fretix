@@ -3,7 +3,6 @@ import 'package:forui/forui.dart';
 import 'package:fretix/core/components/index.dart';
 import 'package:fretix/core/models/index.dart';
 import 'package:fretix/core/theme/index.dart';
-import 'package:fretix/core/utils/index.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
