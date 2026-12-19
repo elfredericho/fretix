@@ -18,6 +18,7 @@ import 'package:fretix/features/admin/dashboard_page.dart';
 import 'package:fretix/features/admin/films_page.dart';
 import 'package:fretix/features/admin/schedules_page.dart';
 import 'package:fretix/features/admin/orders_page.dart';
+import 'package:fretix/features/admin/ticket_validation_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,7 +63,7 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/admin/validasi',
-          builder: (context, state) => const _AdminSection('Validasi Tiket'),
+          builder: (context, state) => const TicketValidationPage(),
         ),
       ],
     ),
@@ -182,18 +183,5 @@ class _Placeholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final fTypography = context.fTypography;
     return Center(child: Text(title, style: fTypography.display.lg));
-  }
-}
-
-class _AdminSection extends StatelessWidget {
-  const _AdminSection(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text('$title segera hadir', style: context.fTypography.display.lg),
-    );
   }
 }
