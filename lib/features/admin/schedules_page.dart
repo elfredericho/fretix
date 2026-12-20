@@ -79,7 +79,7 @@ class _SchedulesContent extends StatelessWidget {
     return Obx(() {
       final notice = controller.noticeMessage.value;
       final isLoading = controller.isLoadingShowtimes.value;
-      final studios = controller.studios.toList();
+      final studios = controller.studios.reversed.toList();
       final selectedStudioId = controller.selectedStudioId.value;
 
       void edit(AdminShowtime showtime) =>

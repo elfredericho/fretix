@@ -148,7 +148,14 @@ class HeroCarousel extends StatefulWidget {
   State<HeroCarousel> createState() => _HeroCarouselState();
 }
 
-class _HeroCarouselState extends State<HeroCarousel> {
+class _HeroCarouselState extends State<HeroCarousel>
+    with WidgetsBindingObserver {
+  static const Duration _autoPlayInterval = Duration(seconds: 5);
+
+  Timer? _autoTimer;
+  bool _isInteracting = false;
+  bool _isAppActive = true;
+
   /// Poster yang sedang terbang keluar (indeks di daftar film).
   int? _exitingIndex;
   int _exitDirection = 1;
@@ -158,9 +165,34 @@ class _HeroCarouselState extends State<HeroCarousel> {
   Timer? _exitTimer;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _startAutoPlay();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isAppActive = state == AppLifecycleState.resumed;
+  }
+
+  void _startAutoPlay() {
+    _autoTimer?.cancel();
+    if (widget.movies.length < 2) return;
+    _autoTimer = Timer.periodic(_autoPlayInterval, (_) {
+      if (!mounted || _isInteracting || _isFrontHovered || !_isAppActive) {
+        return;
+      }
+      if (MediaQuery.disableAnimationsOf(context)) return;
+      _goNext();
+    });
+  }
+
+  @override
   void didUpdateWidget(HeroCarousel oldWidget) {
     super.didUpdateWidget(oldWidget);
     final isSameList = oldWidget.movies.length == widget.movies.length;
+    if (!isSameList) _startAutoPlay();
     if (isSameList && oldWidget.activeIndex != widget.activeIndex) {
       _exitingIndex = oldWidget.activeIndex;
       _exitDirection = _pendingDirection;
@@ -173,6 +205,8 @@ class _HeroCarouselState extends State<HeroCarousel> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _autoTimer?.cancel();
     _exitTimer?.cancel();
     super.dispose();
   }
@@ -183,6 +217,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
     if (!_canNavigate || index == widget.activeIndex) return;
     _pendingDirection = direction ?? (index > widget.activeIndex ? 1 : -1);
     widget.onIndexChanged(index);
+    _startAutoPlay();
   }
 
   void _goNext() =>
@@ -200,6 +235,8 @@ class _HeroCarouselState extends State<HeroCarousel> {
       _goPrevious();
     }
     _dragDistance = 0;
+    _isInteracting = false;
+    _startAutoPlay();
   }
 
   @override
@@ -275,11 +312,23 @@ class _HeroCarouselState extends State<HeroCarousel> {
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onHorizontalDragStart: hasMany ? (_) => _dragDistance = 0 : null,
+      onHorizontalDragStart: hasMany
+          ? (_) {
+              _dragDistance = 0;
+              _isInteracting = true;
+            }
+          : null,
       onHorizontalDragUpdate: hasMany
           ? (details) => _dragDistance += details.delta.dx
           : null,
       onHorizontalDragEnd: hasMany ? (_) => _onDragEnd(isWide ? 40 : 36) : null,
+      onHorizontalDragCancel: hasMany
+          ? () {
+              _dragDistance = 0;
+              _isInteracting = false;
+              _startAutoPlay();
+            }
+          : null,
       child: Container(
         height: layout.height,
         clipBehavior: Clip.antiAlias,

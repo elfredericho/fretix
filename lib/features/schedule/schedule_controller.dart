@@ -44,7 +44,6 @@ class ScheduleController extends GetxController {
 
   DateTime get selectedDate => availableDates[selectedDateIndex.value];
 
-  /// Jadwal tanggal terpilih, dikelompokkan per studio (urut nomor studio).
   List<StudioSchedule> get studioSchedules {
     final date = selectedDate;
     final showtimesByStudioId = <int, List<Showtime>>{};
@@ -54,14 +53,24 @@ class ScheduleController extends GetxController {
           .putIfAbsent(showtime.studio.id, () => [])
           .add(showtime);
     }
-    final studioIds = showtimesByStudioId.keys.toList()..sort();
-    return [
-      for (final studioId in studioIds)
+
+    final schedules = [
+      for (final studioShowtimes in showtimesByStudioId.values)
         StudioSchedule(
-          studio: showtimesByStudioId[studioId]!.first.studio,
-          showtimes: showtimesByStudioId[studioId]!,
+          studio: studioShowtimes.first.studio,
+          showtimes: studioShowtimes
+            ..sort(
+              (first, second) => first.startsAt.compareTo(second.startsAt),
+            ),
         ),
     ];
+    schedules.sort((first, second) {
+      final byTime = first.showtimes.first.startsAt.compareTo(
+        second.showtimes.first.startsAt,
+      );
+      return byTime != 0 ? byTime : first.studio.id.compareTo(second.studio.id);
+    });
+    return schedules;
   }
 
   Showtime? get selectedShowtime {

@@ -211,26 +211,6 @@ class _FormPanel extends StatelessWidget {
                 child: FretixLogo(height: isSplit ? 48 : 44),
               ),
               SizedBox(height: isSplit ? 28 : 16),
-              if (!isSplit) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: fColors.muted,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    'Panel Admin',
-                    style: fTypography.body.xs2.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: fColors.mutedForeground,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
               Text(
                 'Masuk Admin',
                 style: fTypography.display.lg.copyWith(
